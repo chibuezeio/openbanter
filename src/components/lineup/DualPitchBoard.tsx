@@ -64,6 +64,7 @@ export function DualPitchBoard({
           teamStrength={leftMeta.strength}
           ratedCount={leftMeta.ratedCount}
           onSelectPlayer={(id) => onSelectPlayer(left.key, id)}
+          tourAnchor
         />
       </Box>
       <Box sx={{ minHeight: { xs: 560, sm: 0 } }}>

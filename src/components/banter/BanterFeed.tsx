@@ -82,6 +82,7 @@ export function BanterFeed({ matchId }: Props) {
 
   return (
     <Box
+      data-tour="tour-banter"
       sx={{
         height: { lg: "100%" },
         maxHeight: { lg: "min(76vh, 720px)" },

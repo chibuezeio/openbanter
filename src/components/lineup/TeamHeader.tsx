@@ -10,6 +10,7 @@ type Props = {
   formation: string;
   teamStrength?: number | null;
   ratedCount?: number;
+  tourTarget?: boolean;
 };
 
 export function TeamHeader({
@@ -18,6 +19,7 @@ export function TeamHeader({
   formation,
   teamStrength,
   ratedCount = 0,
+  tourTarget = false,
 }: Props) {
   const valid =
     typeof teamStrength === "number" && Number.isFinite(teamStrength);
@@ -65,6 +67,7 @@ export function TeamHeader({
       </Box>
 
       <Box
+        {...(tourTarget ? { "data-tour": "tour-team-strength" } : {})}
         sx={{
           display: "flex",
           alignItems: "stretch",

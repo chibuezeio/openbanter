@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Box, CircularProgress, Typography } from "@mui/material";
 import type {
   FifaAttrs,
@@ -16,6 +16,7 @@ import { DualPitchBoard } from "@/components/lineup/DualPitchBoard";
 import { PredictionDialog } from "@/components/lineup/PredictionDialog";
 import { BanterFeed } from "@/components/banter/BanterFeed";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { AppTour, AppTourHandle } from "@/components/onboarding/AppTour";
 import { brand } from "@/lib/theme";
 import { avgNumber, blendedAttrs, blendedOvr } from "@/lib/fifa";
 
@@ -90,6 +91,7 @@ export function MatchBoard() {
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [predictions, setPredictions] = useState<PredictionItem[]>([]);
+  const tourRef = useRef<AppTourHandle>(null);
 
   async function loadPredictions(matchId: string) {
     const res = await fetch(
@@ -149,7 +151,8 @@ export function MatchBoard() {
 
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <AppHeader />
+      <AppTour ref={tourRef} ready={Boolean(match)} />
+      <AppHeader onStartTour={() => tourRef.current?.start()} />
       <Box
         component="main"
         sx={{

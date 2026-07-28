@@ -14,6 +14,8 @@ type Props = {
   ratedCount?: number;
   onSelectPlayer: (playerId: string) => void;
   embedded?: boolean;
+  /** Only the primary (left) pitch gets tour anchors, so steps don't clash. */
+  tourAnchor?: boolean;
 };
 
 export function Pitch({
@@ -23,6 +25,7 @@ export function Pitch({
   ratedCount = 0,
   onSelectPlayer,
   embedded = false,
+  tourAnchor = false,
 }: Props) {
   return (
     <Box
@@ -47,6 +50,7 @@ export function Pitch({
             : null
         }
         ratedCount={ratedCount}
+        tourTarget={tourAnchor}
       />
 
       <Box
@@ -158,7 +162,7 @@ export function Pitch({
 
         {/* Players overlay */}
         <Box sx={{ position: "absolute", inset: 0 }}>
-          {team.players.map((player) => {
+          {team.players.map((player, index) => {
             const depth = player.y / 100;
             const summary = averages?.get(player.id);
             const avg =
@@ -175,6 +179,7 @@ export function Pitch({
                 avgOvr={avg}
                 ratingCount={summary?.count ?? 0}
                 onClick={() => onSelectPlayer(player.id)}
+                tourTarget={tourAnchor && index === 0}
               />
             );
           })}

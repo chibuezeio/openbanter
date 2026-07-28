@@ -5,15 +5,22 @@ import {
   Avatar,
   Box,
   Button,
+  IconButton,
   Stack,
   Toolbar,
+  Tooltip,
   Typography,
 } from "@mui/material";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { brand } from "@/lib/theme";
 
-export function AppHeader() {
+type Props = {
+  onStartTour?: () => void;
+};
+
+export function AppHeader({ onStartTour }: Props) {
   const { data: session, status } = useSession();
 
   return (
@@ -43,6 +50,19 @@ export function AppHeader() {
             LINEUP BANTER
           </Typography>
         </Box>
+
+        {onStartTour && (
+          <Tooltip title="Take the tour">
+            <IconButton
+              size="small"
+              onClick={onStartTour}
+              sx={{ color: brand.inkSoft }}
+              aria-label="Take the tour"
+            >
+              <HelpOutlineIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
 
         {status === "authenticated" ? (
           <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
@@ -76,7 +96,11 @@ export function AppHeader() {
             </Button>
           </Stack>
         ) : (
-          <Stack direction="row" spacing={1}>
+          <Stack
+            direction="row"
+            spacing={1}
+            data-tour="tour-auth"
+          >
             <Button component={Link} href="/login" color="inherit" size="small">
               Log in
             </Button>

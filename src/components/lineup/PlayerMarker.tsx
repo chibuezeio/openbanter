@@ -16,6 +16,8 @@ type Props = {
   /** 0 = far (attack), 1 = near (GK) */
   depth: number;
   onClick: () => void;
+  /** Marks this specific marker as the anchor for the onboarding tour. */
+  tourTarget?: boolean;
 };
 
 /**
@@ -41,6 +43,7 @@ export function PlayerMarker({
   ratingCount = 0,
   depth,
   onClick,
+  tourTarget = false,
 }: Props) {
   const isGk = player.position === "GK";
   const hasRealRatings = ratingCount > 0;
@@ -54,6 +57,7 @@ export function PlayerMarker({
       type="button"
       onClick={onClick}
       aria-label={`Rate ${player.name}, currently ${avgOvr} OVR`}
+      {...(tourTarget ? { "data-tour": "tour-player" } : {})}
       sx={{
         position: "absolute",
         left: `${left}%`,
@@ -103,6 +107,7 @@ export function PlayerMarker({
       </Box>
 
       <Box
+        {...(tourTarget ? { "data-tour": "tour-rating" } : {})}
         sx={{
           position: "relative",
           zIndex: 1,
