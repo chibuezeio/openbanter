@@ -5,6 +5,7 @@ import type { Provider } from "next-auth/providers";
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
+import { isAdminEmail } from "@/lib/admin";
 
 const providers: Provider[] = [
   Credentials({
@@ -94,13 +95,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           (user as { username?: string }).username ||
           user.email?.split("@")[0] ||
           "player";
+        token.email = user.email ?? token.email;
       }
+      token.isAdmin = isAdminEmail(
+        typeof token.email === "string" ? token.email : null
+      );
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = String(token.id ?? "");
         session.user.username = String(token.username ?? "");
+        session.user.isAdmin = Boolean(token.isAdmin);
       }
       return session;
     },

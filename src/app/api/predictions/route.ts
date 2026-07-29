@@ -4,7 +4,8 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { Prediction } from "@/models/Prediction";
 import { computeOvr, normalizeAttrs, safeAttr } from "@/lib/fifa";
-import { ensureDefaultMatch } from "@/lib/match";
+import { requireMatch } from "@/lib/match";
+import { findRatings } from "@/lib/ratings-query";
 import type { PositionCode } from "@/types";
 
 const attrValue = z.number().int().min(40).max(99);
@@ -80,13 +81,10 @@ export async function GET(req: Request) {
     }
 
     await connectDB();
-    const filter: Record<string, string> = { matchId };
-    if (playerId) filter.playerId = playerId;
-
-    const rows = await Prediction.find(filter)
-      .sort({ updatedAt: -1 })
-      .limit(400)
-      .lean();
+    const rows = await findRatings({
+      matchId,
+      ...(playerId ? { playerId } : {}),
+    });
 
     return NextResponse.json(rows.map((r) => serialize(r as never)));
   } catch (err) {
@@ -106,7 +104,7 @@ export async function POST(req: Request) {
     await connectDB();
 
     // Resolve position so we can sanitize attrs / recompute OVR server-side
-    const match = await ensureDefaultMatch();
+    const match = await requireMatch();
     const spot = match.teams
       .flatMap((t: { key: string; players: { id: string; position: string }[] }) =>
         t.players.map((p) => ({ ...p, teamKey: t.key }))
@@ -122,28 +120,38 @@ export async function POST(req: Request) {
       computeOvr(position, cleanAttrs)
     );
 
-    const doc = await Prediction.findOneAndUpdate(
-      {
-        matchId: body.matchId,
-        playerId: body.playerId,
-        userId: session.user.id,
+    const key = {
+      matchId: body.matchId,
+      playerId: body.playerId,
+      userId: session.user.id,
+    };
+    const update = {
+      $set: {
+        ...key,
+        teamKey: body.teamKey,
+        username: session.user.username || session.user.name || "player",
+        stats: body.stats,
+        fifaAttrs: cleanAttrs,
+        ovr: cleanOvr,
+        note: body.note?.trim() || undefined,
       },
-      {
-        $set: {
-          matchId: body.matchId,
-          playerId: body.playerId,
-          teamKey: body.teamKey,
-          userId: session.user.id,
-          username: session.user.username || session.user.name || "player",
-          stats: body.stats,
-          fifaAttrs: cleanAttrs,
-          ovr: cleanOvr,
-          note: body.note?.trim() || undefined,
-        },
-        $unset: { ability: "" },
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    );
+      $unset: { ability: "" },
+    };
+
+    let doc;
+    try {
+      doc = await Prediction.findOneAndUpdate(key, update, {
+        upsert: true,
+        new: true,
+        setDefaultsOnInsert: true,
+      });
+    } catch (err) {
+      // Two saves from the same person racing each other: one insert wins the
+      // unique index, the other rewrites that row rather than adding a second
+      // rating, which would let one person weight the average twice.
+      if ((err as { code?: number } | null)?.code !== 11000) throw err;
+      doc = await Prediction.findOneAndUpdate(key, update, { new: true });
+    }
 
     return NextResponse.json(serialize(doc as never));
   } catch (err) {

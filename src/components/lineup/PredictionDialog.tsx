@@ -22,14 +22,17 @@ import { JerseyIcon } from "./JerseyIcon";
 import { brand } from "@/lib/theme";
 import {
   attrLabels,
-  blendedAttrs,
-  blendedOvr,
+  communityAttrs,
+  communityOvr,
   computeOvr,
+  DEFAULT_ATTR,
   defaultAttrs,
+  defaultOvr,
   normalizeAttrs,
   ovrColor,
   safeAttr,
 } from "@/lib/fifa";
+import { oneRatingPerReviewer } from "@/lib/ratings";
 
 type Props = {
   open: boolean;
@@ -84,11 +87,13 @@ export function PredictionDialog({
         );
         const data = (await res.json()) as PredictionItem[];
         if (cancelled || !Array.isArray(data)) return;
-        const clean = data.filter(
-          (p) =>
-            p.fifaAttrs &&
-            typeof p.ovr === "number" &&
-            Number.isFinite(p.ovr)
+        const clean = oneRatingPerReviewer(
+          data.filter(
+            (p) =>
+              p.fifaAttrs &&
+              typeof p.ovr === "number" &&
+              Number.isFinite(p.ovr)
+          )
         );
         setOthers(clean);
         const mine = clean.find((p) => p.userId === session?.user?.id);
@@ -112,19 +117,21 @@ export function PredictionDialog({
     };
   }, [open, player, matchId, session?.user?.id]);
 
-  // Blended with a neutral baseline so this is always defined (shows a
-  // rating from the start) and one submission doesn't just become "the"
-  // number — it nudges a shared average that settles as more people rate.
+  // Plain average across the people who rated this player — one rating each —
+  // falling back to the default stat sheet (every stat 70) while nobody has.
   const community = useMemo(() => {
     if (!player) return null;
     const ovrs = others.map((p) => p.ovr).filter((n) => Number.isFinite(n));
     const attrsList = others.map((p) =>
       normalizeAttrs(player.position, p.fifaAttrs as Record<string, unknown>)
     );
+    const avgOvr = communityOvr(ovrs);
+    const avgAttrs = communityAttrs(attrsList, player.position);
     return {
       count: others.length,
-      avgOvr: blendedOvr(ovrs),
-      avgAttrs: blendedAttrs(attrsList, player.position),
+      ovr: avgOvr ?? defaultOvr(player.position),
+      attrs: avgAttrs ?? defaultAttrs(player.position),
+      isDefault: avgOvr == null,
     };
   }, [others, player]);
 
@@ -178,15 +185,40 @@ export function PredictionDialog({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ pb: 1 }}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-          <JerseyIcon color={isGk ? gkColor : jerseyColor} size={40} />
+      <DialogTitle sx={{ p: 0 }}>
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{
+            alignItems: "center",
+            px: { xs: 2, sm: 2.5 },
+            py: 1.5,
+            bgcolor: brand.deep,
+          }}
+        >
+          <JerseyIcon color={isGk ? gkColor : jerseyColor} size={38} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="h4" sx={{ fontSize: "1.7rem", m: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: brand.fontDisplay,
+                fontSize: "1.7rem",
+                letterSpacing: "0.04em",
+                lineHeight: 1,
+                color: "#FFFFFF",
+              }}
+            >
               {player?.name}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {player?.position} · FIFA card ratings
+            <Typography
+              sx={{
+                mt: 0.35,
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: "0.16em",
+                color: brand.gold,
+              }}
+            >
+              {player?.position} · RATE THIS PLAYER
             </Typography>
           </Box>
           <Box
@@ -194,7 +226,7 @@ export function PredictionDialog({
               minWidth: 56,
               px: 1,
               py: 0.75,
-              borderRadius: 1,
+              borderRadius: 0.5,
               bgcolor: ovrColor(ovr),
               color: "#fff",
               textAlign: "center",
@@ -210,7 +242,7 @@ export function PredictionDialog({
         </Stack>
       </DialogTitle>
 
-      <DialogContent>
+      <DialogContent sx={{ pt: 2.5 }}>
         {status !== "authenticated" && (
           <Alert severity="info" sx={{ mb: 2 }}>
             Log in to submit your FIFA rating.
@@ -234,28 +266,30 @@ export function PredictionDialog({
           >
             <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", mb: 1, flexWrap: "wrap" }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                Community rating
+                {community.isDefault ? "Default rating" : "Community rating"}
               </Typography>
               <Box
                 sx={{
                   px: 0.75,
                   py: 0.25,
                   borderRadius: 0.5,
-                  bgcolor: ovrColor(community.avgOvr),
+                  bgcolor: community.isDefault
+                    ? brand.inkSoft
+                    : ovrColor(community.ovr),
                   color: "#fff",
                   fontSize: 13,
                   fontWeight: 800,
                 }}
               >
-                {community.avgOvr} OVR
+                {community.ovr} OVR
               </Box>
               <Typography variant="caption" color="text.secondary">
-                {community.count === 0
-                  ? "No ratings yet — showing default"
-                  : `${community.count} rating${community.count === 1 ? "" : "s"} so far`}
+                {community.isDefault
+                  ? "No reviews yet — every stat starts at 70"
+                  : `Average of ${community.count} review${community.count === 1 ? "" : "s"}`}
               </Typography>
             </Stack>
-            {community.avgAttrs && (
+            {community.attrs && (
               <Box
                 sx={{
                   display: "grid",
@@ -279,8 +313,8 @@ export function PredictionDialog({
                     </Typography>
                     <Typography sx={{ fontSize: 14, fontWeight: 800 }}>
                       {safeAttr(
-                        (community.avgAttrs as Record<string, number>)[key],
-                        70
+                        (community.attrs as Record<string, number>)[key],
+                        DEFAULT_ATTR
                       )}
                     </Typography>
                   </Box>

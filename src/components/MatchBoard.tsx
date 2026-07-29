@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Box, CircularProgress, Typography } from "@mui/material";
+import Link from "next/link";
 import type {
-  FifaAttrs,
   MatchData,
   PlayerRatingSummary,
   PlayerSpot,
@@ -17,73 +17,63 @@ import { PredictionDialog } from "@/components/lineup/PredictionDialog";
 import { BanterFeed } from "@/components/banter/BanterFeed";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { AppTour, AppTourHandle } from "@/components/onboarding/AppTour";
+import { MotmPanel } from "@/components/motm/MotmPanel";
 import { brand } from "@/lib/theme";
-import { avgNumber, blendedAttrs, blendedOvr } from "@/lib/fifa";
+import { summarizeRatings } from "@/lib/ratings";
 
 type Selection = {
   teamKey: TeamKey;
   playerId: string;
 };
 
-function buildSummaries(
-  match: MatchData,
-  predictions: PredictionItem[]
-): {
-  averages: Map<string, PlayerRatingSummary>;
-  teamStrengths: TeamStrength[];
-  predictedIds: Set<string>;
-} {
-  const byPlayer = new Map<string, PredictionItem[]>();
-  for (const p of predictions) {
-    const list = byPlayer.get(p.playerId) ?? [];
-    list.push(p);
-    byPlayer.set(p.playerId, list);
-  }
-
-  const averages = new Map<string, PlayerRatingSummary>();
-  const playerMeta = new Map<string, { teamKey: TeamKey; position: PlayerSpot["position"] }>();
-  for (const team of match.teams) {
-    for (const pl of team.players) {
-      playerMeta.set(pl.id, { teamKey: team.key, position: pl.position });
-    }
-  }
-
-  // Every player gets a summary — even with zero submissions — so the
-  // pitch always shows a rating (blended toward a neutral baseline).
-  playerMeta.forEach((meta, playerId) => {
-    const list = byPlayer.get(playerId) ?? [];
-    const ovrs = list.map((x) => x.ovr).filter((n) => Number.isFinite(n));
-    const attrsList = list
-      .map((x) => x.fifaAttrs)
-      .filter(Boolean) as FifaAttrs[];
-    averages.set(playerId, {
-      playerId,
-      teamKey: meta.teamKey,
-      count: list.length,
-      avgOvr: blendedOvr(ovrs),
-      avgAttrs: blendedAttrs(attrsList, meta.position),
-    });
-  });
-
-  const teamStrengths: TeamStrength[] = match.teams.map((team) => {
-    const blended = team.players
-      .map((pl) => averages.get(pl.id)?.avgOvr)
-      .filter((n): n is number => typeof n === "number" && Number.isFinite(n));
-    const ratedCount = team.players.filter(
-      (pl) => (averages.get(pl.id)?.count ?? 0) > 0
-    ).length;
-    return {
-      teamKey: team.key,
-      avgOvr: avgNumber(blended),
-      ratedCount,
-    };
-  });
-
-  return {
-    averages,
-    teamStrengths,
-    predictedIds: new Set(byPlayer.keys()),
-  };
+function TeamBadge({
+  name,
+  formation,
+  rating,
+  color,
+  align = "left",
+}: {
+  name: string;
+  formation?: string;
+  rating: number | null;
+  color: string;
+  align?: "left" | "right";
+}) {
+  return (
+    <Box
+      sx={{
+        minWidth: 0,
+        textAlign: align,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: align === "right" ? "flex-end" : "flex-start",
+      }}
+    >
+      <Box sx={{ width: 34, height: 4, bgcolor: color, mb: 0.75 }} />
+      <Typography
+        sx={{
+          fontFamily: brand.fontDisplay,
+          fontSize: { xs: "1.4rem", sm: "2.1rem", md: "2.4rem" },
+          letterSpacing: "0.05em",
+          lineHeight: 1,
+          color: "#FFFFFF",
+        }}
+      >
+        {name}
+      </Typography>
+      <Typography
+        sx={{
+          mt: 0.5,
+          fontSize: 11,
+          fontWeight: 700,
+          letterSpacing: "0.14em",
+          color: "rgba(255,255,255,0.6)",
+        }}
+      >
+        {formation ?? "—"} · RATING {rating ?? "—"}
+      </Typography>
+    </Box>
+  );
 }
 
 export function MatchBoard() {
@@ -128,15 +118,15 @@ export function MatchBoard() {
     loadPredictions(match.id).catch(() => undefined);
   }, [match]);
 
-  const { averages, teamStrengths, predictedIds } = useMemo(() => {
+  const { averages, teamStrengths, reviewedPlayerIds } = useMemo(() => {
     if (!match) {
       return {
         averages: new Map<string, PlayerRatingSummary>(),
         teamStrengths: [] as TeamStrength[],
-        predictedIds: new Set<string>(),
+        reviewedPlayerIds: new Set<string>(),
       };
     }
-    return buildSummaries(match, predictions);
+    return summarizeRatings(match, predictions);
   }, [match, predictions]);
 
   const selectedTeam: TeamLineup | null = useMemo(() => {
@@ -149,10 +139,85 @@ export function MatchBoard() {
     return selectedTeam.players.find((p) => p.id === selection.playerId) ?? null;
   }, [selectedTeam, selection]);
 
+  const strengthFor = (teamKey?: TeamKey) =>
+    teamStrengths.find((t) => t.teamKey === teamKey)?.avgOvr ?? null;
+
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <AppTour ref={tourRef} ready={Boolean(match)} />
       <AppHeader onStartTour={() => tourRef.current?.start()} />
+
+      {/* UEFA-style fixture band */}
+      <Box sx={{ bgcolor: brand.deep }}>
+        <Box
+          sx={{
+            maxWidth: 1200,
+            width: "100%",
+            mx: "auto",
+            px: { xs: 1.5, sm: 2, md: 2.5 },
+            py: { xs: 2, md: 2.5 },
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: "0.22em",
+              color: brand.gold,
+              mb: 1.25,
+            }}
+          >
+            MATCHDAY · PREDICTIONS &amp; RATINGS
+          </Typography>
+
+          {match ? (
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "1fr auto 1fr",
+                alignItems: "center",
+                gap: { xs: 1, sm: 2 },
+              }}
+            >
+              <TeamBadge
+                name={match.teams[0]?.name ?? "TEAM A"}
+                formation={match.teams[0]?.formation}
+                rating={strengthFor(match.teams[0]?.key)}
+                color={match.teams[0]?.jerseyColor ?? brand.gold}
+              />
+              <Typography
+                sx={{
+                  fontFamily: brand.fontDisplay,
+                  fontSize: { xs: "1.1rem", sm: "1.4rem" },
+                  letterSpacing: "0.1em",
+                  color: "rgba(255,255,255,0.55)",
+                }}
+              >
+                VS
+              </Typography>
+              <TeamBadge
+                name={match.teams[1]?.name ?? "TEAM B"}
+                formation={match.teams[1]?.formation}
+                rating={strengthFor(match.teams[1]?.key)}
+                color={match.teams[1]?.jerseyColor ?? brand.gold}
+                align="right"
+              />
+            </Box>
+          ) : (
+            <Typography
+              sx={{
+                fontFamily: brand.fontDisplay,
+                fontSize: { xs: "1.85rem", sm: "2.25rem" },
+                color: "#FFFFFF",
+                letterSpacing: "0.05em",
+              }}
+            >
+              LOADING LINEUP…
+            </Typography>
+          )}
+        </Box>
+      </Box>
+
       <Box
         component="main"
         sx={{
@@ -164,22 +229,6 @@ export function MatchBoard() {
           mx: "auto",
         }}
       >
-        <Box sx={{ mb: 1.5 }}>
-          <Typography
-            variant="h1"
-            sx={{
-              fontSize: { xs: "1.85rem", sm: "2.25rem" },
-              color: brand.ink,
-              mb: 0.35,
-            }}
-          >
-            {match?.title ?? "Loading lineup…"}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Standing lineup on a perspective pitch. Each jersey shows community OVR · header shows team rating & core strength.
-          </Typography>
-        </Box>
-
         {error && (
           <Alert severity="error" sx={{ mb: 1.5 }}>
             {error}
@@ -193,25 +242,43 @@ export function MatchBoard() {
         )}
 
         {match && (
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", lg: "minmax(0,1fr) 280px" },
-              gap: 1.5,
-              alignItems: "stretch",
-            }}
-          >
-            <DualPitchBoard
-              teams={match.teams}
-              predictedPlayerIds={predictedIds}
-              averages={averages}
-              teamStrengths={teamStrengths}
-              onSelectPlayer={(teamKey, playerId) =>
-                setSelection({ teamKey, playerId })
-              }
-            />
-            <BanterFeed matchId={match.id} />
-          </Box>
+          <>
+            <MotmPanel match={match} />
+            <Box
+              sx={{
+                mt: 1.5,
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", lg: "minmax(0,1fr) 300px" },
+                gap: 1.5,
+                alignItems: "stretch",
+              }}
+            >
+              <DualPitchBoard
+                teams={match.teams}
+                predictedPlayerIds={reviewedPlayerIds}
+                averages={averages}
+                teamStrengths={teamStrengths}
+                onSelectPlayer={(teamKey, playerId) =>
+                  setSelection({ teamKey, playerId })
+                }
+              />
+              <BanterFeed matchId={match.id} />
+            </Box>
+            <Typography
+              sx={{ mt: 1.25, color: brand.inkSoft, fontSize: 13 }}
+            >
+              Tap any player to submit ratings and stat predictions. Badges show
+              the community average —{" "}
+              <Box
+                component={Link}
+                href="/predictions"
+                sx={{ color: brand.accent, fontWeight: 700 }}
+              >
+                see everyone&apos;s predictions
+              </Box>
+              .
+            </Typography>
+          </>
         )}
       </Box>
 

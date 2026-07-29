@@ -2,20 +2,30 @@
 
 import { createTheme } from "@mui/material/styles";
 
-/** Flat, high-contrast tokens — tweak freely. */
+/**
+ * Bright UEFA-style broadcast tokens — navy type on white, gold accents,
+ * flat surfaces separated by 1px rules instead of gradients or shadows.
+ */
 export const brand = {
-  page: "#E9E8E4",
+  page: "#F1F4F9",
   surface: "#FFFFFF",
-  surfaceMuted: "#F0EFEB",
-  ink: "#12161A",
-  inkSoft: "#4A5560",
-  line: "#C8D0CB",
-  pitchA: "#2E8B4A",
-  pitchB: "#277A41",
-  pitchLine: "rgba(255,255,255,0.92)",
-  accent: "#1F7A3A",
-  accentSoft: "#E8F5EC",
+  surfaceMuted: "#F6F8FC",
+  ink: "#0A1F44",
+  inkSoft: "#5A6B85",
+  line: "#DCE3EE",
+  lineStrong: "#C2CEE0",
+  /** UEFA navy used for scoreboard bands and headers. */
+  deep: "#0A1F44",
+  deepSoft: "#123262",
+  pitchA: "#4FA96A",
+  pitchB: "#48A163",
+  pitchShadow: "rgba(10, 31, 68, 0.18)",
+  pitchLine: "rgba(255,255,255,0.95)",
+  accent: "#123FA5",
+  accentSoft: "#EAF0FB",
   blue: "#1A5FD4",
+  gold: "#C9A227",
+  goldSoft: "#FBF3DC",
   danger: "#C63B2F",
   fontDisplay: 'var(--font-display), "Arial Narrow", Impact, sans-serif',
   fontBody: 'var(--font-body), "Helvetica Neue", Arial, sans-serif',
@@ -30,8 +40,8 @@ export const theme = createTheme({
       contrastText: "#FFFFFF",
     },
     secondary: {
-      main: brand.blue,
-      contrastText: "#FFFFFF",
+      main: brand.gold,
+      contrastText: brand.deep,
     },
     background: {
       default: brand.page,
@@ -77,7 +87,7 @@ export const theme = createTheme({
       letterSpacing: "0.01em",
     },
   },
-  shape: { borderRadius: 6 },
+  shape: { borderRadius: 4 },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
@@ -88,7 +98,7 @@ export const theme = createTheme({
         },
         "::-webkit-scrollbar": { width: 8 },
         "::-webkit-scrollbar-thumb": {
-          background: "#B5C0B8",
+          background: brand.lineStrong,
           borderRadius: 8,
         },
       },
@@ -97,13 +107,16 @@ export const theme = createTheme({
       defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
-          borderRadius: 6,
+          borderRadius: 4,
           paddingInline: 16,
           paddingBlock: 8,
+          boxShadow: "none",
+          "&:hover": { boxShadow: "none" },
         },
       },
     },
     MuiPaper: {
+      defaultProps: { elevation: 0 },
       styleOverrides: {
         root: {
           backgroundImage: "none",
@@ -125,7 +138,13 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           backgroundImage: "none",
+          boxShadow: "none",
         },
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: { borderRadius: 4 },
       },
     },
     MuiTextField: {

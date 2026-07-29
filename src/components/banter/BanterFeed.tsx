@@ -14,16 +14,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import type { BanterItem } from "@/types";
 import { brand } from "@/lib/theme";
-
-function timeAgo(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h`;
-  return `${Math.floor(h / 24)}d`;
-}
+import { avatarColor, timeAgo } from "@/lib/format";
 
 type Props = { matchId: string };
 
@@ -91,27 +82,56 @@ export function BanterFeed({ matchId }: Props) {
         minHeight: { xs: 320, lg: 0 },
         bgcolor: brand.surface,
         border: `1px solid ${brand.line}`,
+        borderRadius: 1,
         overflow: "hidden",
       }}
     >
       <Box
         sx={{
           px: 1.5,
-          py: 1.25,
-          borderBottom: `1px solid ${brand.line}`,
-          bgcolor: brand.surfaceMuted,
+          py: 1.1,
+          bgcolor: brand.deep,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
         }}
       >
         <Typography
           sx={{
             fontFamily: brand.fontDisplay,
             fontSize: "1.25rem",
-            letterSpacing: "0.06em",
+            letterSpacing: "0.08em",
             lineHeight: 1,
+            color: "#FFFFFF",
           }}
         >
           BANTER
         </Typography>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Box
+            sx={{
+              width: 6,
+              height: 6,
+              borderRadius: "50%",
+              bgcolor: "#4ADE80",
+              animation: "banter-live-blink 2s steps(1, end) infinite",
+              "@keyframes banter-live-blink": {
+                "0%, 60%": { opacity: 1 },
+                "80%, 100%": { opacity: 0.35 },
+              },
+            }}
+          />
+          <Typography
+            sx={{
+              fontSize: 9,
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+              color: brand.gold,
+            }}
+          >
+            LIVE
+          </Typography>
+        </Box>
       </Box>
 
       <Box
@@ -171,32 +191,56 @@ export function BanterFeed({ matchId }: Props) {
           <Box
             key={item.id}
             sx={{
+              display: "flex",
+              gap: 1,
               px: 0.5,
               py: 1.1,
               borderBottom: `1px solid ${brand.line}`,
             }}
           >
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{ justifyContent: "space-between" }}
+            <Box
+              sx={{
+                flexShrink: 0,
+                width: 26,
+                height: 26,
+                borderRadius: "50%",
+                display: "grid",
+                placeItems: "center",
+                bgcolor: avatarColor(item.username),
+                color: "#fff",
+                fontSize: 11,
+                fontWeight: 800,
+                mt: "1px",
+              }}
             >
+              {item.username.slice(0, 1).toUpperCase()}
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ justifyContent: "space-between", alignItems: "baseline" }}
+              >
+                <Typography
+                  variant="body2"
+                  sx={{ fontWeight: 700, color: brand.ink }}
+                >
+                  @{item.username}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{ color: brand.inkSoft, flexShrink: 0 }}
+                >
+                  {timeAgo(item.createdAt)}
+                </Typography>
+              </Stack>
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 700, color: brand.accent }}
+                sx={{ mt: 0.3, whiteSpace: "pre-wrap", color: brand.ink }}
               >
-                @{item.username}
+                {item.body}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {timeAgo(item.createdAt)}
-              </Typography>
-            </Stack>
-            <Typography
-              variant="body2"
-              sx={{ mt: 0.3, whiteSpace: "pre-wrap", color: brand.ink }}
-            >
-              {item.body}
-            </Typography>
+            </Box>
           </Box>
         ))}
       </Stack>

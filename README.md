@@ -32,12 +32,20 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). First load seeds the default match into MongoDB.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Customize lineups
+## Lineups and ratings
 
-Edit `src/lib/seed-data.ts` (names, positions, `x`/`y` on the pitch, jersey colors).  
-To re-seed after changing data, delete the match doc in Atlas (slug `friendly-green-vs-blue`) or change the slug.
+MongoDB is the single source of truth. The app never seeds, creates or overwrites the
+match document — edit the `matches` doc (slug `friendly-green-vs-blue`) in Atlas to
+change names, positions or `x`/`y` pitch coordinates. `src/lib/seed-data.ts` is only
+the reference shape for that document.
+
+Every player starts on a default stat sheet — 70 in each stat, which weighs out to
+OVR 70 — shown with a dashed badge until someone reviews them. Once reviews exist the
+badge is the plain average of every submitted rating, with no phantom votes pulling it
+toward a baseline, so a single review shows that reviewer's exact score. A team's
+RATING averages all eleven players under the same rule.
 
 Theme tokens live in `src/lib/theme.ts`.
 

@@ -124,10 +124,10 @@ export function computeOvr(position: PositionCode, attrs: FifaAttrs): number {
 
 export function ovrColor(ovr: number): string {
   const n = Number.isFinite(ovr) ? ovr : 70;
-  if (n >= 85) return "#1B7A3A";
-  if (n >= 75) return "#3D8B3D";
-  if (n >= 65) return "#C4A000";
-  return "#9A3412";
+  if (n >= 85) return "#0F9450";
+  if (n >= 75) return "#3D9142";
+  if (n >= 65) return "#D9A82E";
+  return "#B23A22";
 }
 
 export function avgNumber(values: number[]): number | null {
@@ -152,38 +152,33 @@ export function avgAttrs(
   return out as unknown as FifaAttrs;
 }
 
+/** Value every stat starts at before anyone reviews a player. */
+export const DEFAULT_ATTR = 70;
+
 /**
- * Every player starts at a neutral baseline (as if a few "default" votes
- * were already cast). Real ratings blend into that baseline and gradually
- * outweigh it as more people rate — so a single submission never simply
- * replaces the shown number with the submitter's exact score, and every
- * player shows a rating from the start instead of "—".
+ * A player with no reviews sits on the default stat sheet (every stat 70),
+ * so their OVR is whatever those defaults weigh out to — 70 for every
+ * position. Derived rather than hardcoded so the two can't drift apart.
  */
-export const BASELINE_OVR = 68;
-export const BASELINE_VOTES = 3;
-
-function blend(values: number[], baseline: number, weight = BASELINE_VOTES): number {
-  const clean = values.filter((n) => Number.isFinite(n));
-  const totalWeight = clean.length + weight;
-  const sum = clean.reduce((a, b) => a + b, 0) + baseline * weight;
-  return safeAttr(sum / totalWeight, baseline);
+export function defaultOvr(position: PositionCode): number {
+  return computeOvr(position, defaultAttrs(position));
 }
 
-/** Community OVR — blended with the neutral baseline, always defined. */
-export function blendedOvr(ovrs: number[]): number {
-  return blend(ovrs, BASELINE_OVR);
+/**
+ * Community OVR — the plain average of every submitted rating, with no
+ * phantom votes pulling it toward a baseline. Null when nobody has reviewed
+ * the player yet; callers fall back to defaultOvr for those.
+ */
+export function communityOvr(ovrs: number[]): number | null {
+  return avgNumber(ovrs.filter((n) => Number.isFinite(n)));
 }
 
-/** Community per-attribute averages — blended with position defaults. */
-export function blendedAttrs(list: FifaAttrs[], position: PositionCode): FifaAttrs {
-  const labels = attrLabels(position);
-  const defaults = defaultAttrs(position) as Record<string, number>;
-  const out: Record<string, number> = {};
-  for (const { key } of labels) {
-    const vals = list.map((a) => safeAttr((a as Record<string, number>)[key], defaults[key]));
-    out[key] = blend(vals, defaults[key]);
-  }
-  return out as unknown as FifaAttrs;
+/** Community per-attribute averages — null until at least one review exists. */
+export function communityAttrs(
+  list: FifaAttrs[],
+  position: PositionCode
+): FifaAttrs | null {
+  return avgAttrs(list, position);
 }
 
 export function coreStrengthLabel(ovr: number | null | undefined): string {

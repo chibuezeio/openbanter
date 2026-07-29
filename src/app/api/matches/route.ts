@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
-import { ensureDefaultMatch } from "@/lib/match";
+import { getMatch } from "@/lib/match";
 
 export async function GET() {
   try {
-    const match = await ensureDefaultMatch();
+    const match = await getMatch();
+    if (!match) {
+      return NextResponse.json(
+        { error: "No match is set up yet." },
+        { status: 404 }
+      );
+    }
     return NextResponse.json(match);
   } catch (err) {
     console.error(err);

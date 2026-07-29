@@ -41,7 +41,8 @@ export function DualPitchBoard({
       sx={{
         width: "100%",
         border: `1px solid ${brand.line}`,
-        bgcolor: "#E9E8E4",
+        borderRadius: 1,
+        bgcolor: brand.surface,
         overflow: "hidden",
         display: "grid",
         gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },

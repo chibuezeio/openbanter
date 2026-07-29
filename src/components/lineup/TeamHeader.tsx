@@ -2,7 +2,7 @@
 
 import { Box, Typography } from "@mui/material";
 import { brand } from "@/lib/theme";
-import { coreStrengthLabel, ovrColor } from "@/lib/fifa";
+import { coreStrengthLabel } from "@/lib/fifa";
 
 type Props = {
   teamName: string;
@@ -35,96 +35,96 @@ export function TeamHeader({
         gap: 1.5,
         px: { xs: 1.25, sm: 1.75 },
         py: 1.1,
-        bgcolor: "#F0EFEB",
+        bgcolor: brand.surface,
         borderBottom: `1px solid ${brand.line}`,
-        minHeight: 64,
+        minHeight: 62,
       }}
     >
-      <Box sx={{ minWidth: 0 }}>
-        <Typography
-          sx={{
-            fontFamily: brand.fontDisplay,
-            fontSize: { xs: "1.35rem", sm: "1.7rem", md: "1.9rem" },
-            letterSpacing: "0.06em",
-            color: titleColor,
-            lineHeight: 1,
-          }}
-        >
-          {teamName}
-        </Typography>
-        <Typography
-          sx={{
-            mt: 0.35,
-            fontSize: 10,
-            fontWeight: 600,
-            letterSpacing: "0.14em",
-            color: brand.inkSoft,
-            textTransform: "uppercase",
-          }}
-        >
-          {formation}
-        </Typography>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+        <Box sx={{ width: 4, alignSelf: "stretch", bgcolor: titleColor }} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{
+              fontFamily: brand.fontDisplay,
+              fontSize: { xs: "1.3rem", sm: "1.6rem", md: "1.75rem" },
+              letterSpacing: "0.05em",
+              color: brand.ink,
+              lineHeight: 1,
+            }}
+            noWrap
+          >
+            {teamName}
+          </Typography>
+          <Typography
+            sx={{
+              mt: 0.3,
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: "0.14em",
+              color: brand.inkSoft,
+              textTransform: "uppercase",
+            }}
+          >
+            {formation} · {ratedCount}/11 rated
+          </Typography>
+        </Box>
       </Box>
 
       <Box
         {...(tourTarget ? { "data-tour": "tour-team-strength" } : {})}
         sx={{
           display: "flex",
-          alignItems: "stretch",
-          border: `1px solid ${brand.line}`,
-          bgcolor: brand.surface,
-          overflow: "hidden",
+          alignItems: "center",
+          gap: 1.25,
           flexShrink: 0,
         }}
       >
-        <Box
-          sx={{
-            px: 1.25,
-            py: 0.65,
-            minWidth: 58,
-            textAlign: "center",
-            bgcolor: valid ? ovrColor(teamStrength) : brand.inkSoft,
-            color: "#fff",
-          }}
-        >
+        <Box sx={{ textAlign: "right", display: { xs: "none", sm: "block" } }}>
           <Typography
             sx={{
-              fontSize: 8,
+              fontSize: 9,
               fontWeight: 700,
-              letterSpacing: "0.1em",
-              opacity: 0.92,
-            }}
-          >
-            RATING
-          </Typography>
-          <Typography sx={{ fontSize: 22, fontWeight: 800, lineHeight: 1, mt: 0.15 }}>
-            {valid ? teamStrength : "—"}
-          </Typography>
-        </Box>
-        <Box sx={{ px: 1.25, py: 0.65, minWidth: 88 }}>
-          <Typography
-            sx={{
-              fontSize: 8,
-              fontWeight: 700,
-              letterSpacing: "0.1em",
+              letterSpacing: "0.12em",
               color: brand.inkSoft,
             }}
           >
             CORE STRENGTH
           </Typography>
           <Typography
-            sx={{
-              fontSize: 14,
-              fontWeight: 800,
-              lineHeight: 1.15,
-              mt: 0.2,
-              color: brand.ink,
-            }}
+            sx={{ fontSize: 13, fontWeight: 700, color: brand.ink, lineHeight: 1.2 }}
           >
             {core}
           </Typography>
-          <Typography sx={{ fontSize: 9, color: brand.inkSoft, mt: 0.15 }}>
-            {ratedCount}/11 rated
+        </Box>
+        <Box
+          sx={{
+            px: 1.1,
+            py: 0.5,
+            minWidth: 56,
+            textAlign: "center",
+            bgcolor: brand.deep,
+            borderRadius: 0.5,
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: 8,
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+              color: brand.gold,
+            }}
+          >
+            RATING
+          </Typography>
+          <Typography
+            sx={{
+              fontFamily: brand.fontDisplay,
+              fontSize: 24,
+              lineHeight: 1,
+              color: "#FFFFFF",
+            }}
+          >
+            {valid ? teamStrength : "—"}
           </Typography>
         </Box>
       </Box>

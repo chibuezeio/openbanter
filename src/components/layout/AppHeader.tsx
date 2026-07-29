@@ -15,6 +15,7 @@ import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { brand } from "@/lib/theme";
+import { StarArc } from "@/components/uefa/UefaChrome";
 
 type Props = {
   onStartTour?: () => void;
@@ -33,23 +34,60 @@ export function AppHeader({ onStartTour }: Props) {
         borderBottom: `1px solid ${brand.line}`,
       }}
     >
-      <Toolbar sx={{ gap: 2, minHeight: 56, px: { xs: 1.5, sm: 2.5 } }}>
-        <Box sx={{ flexGrow: 1 }}>
-          <Typography
+      <Toolbar sx={{ gap: 1.5, minHeight: 62, px: { xs: 1.5, sm: 2.5 } }}>
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Box
             component={Link}
             href="/"
             sx={{
-              fontFamily: brand.fontDisplay,
-              fontSize: "1.35rem",
-              letterSpacing: "0.1em",
-              color: brand.ink,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 1,
               textDecoration: "none",
-              display: "inline-block",
             }}
           >
-            LINEUP BANTER
-          </Typography>
+            <StarArc size={28} color={brand.deep} />
+            <Box>
+              <Typography
+                sx={{
+                  fontFamily: brand.fontDisplay,
+                  fontSize: "1.35rem",
+                  letterSpacing: "0.1em",
+                  color: brand.ink,
+                  lineHeight: 1,
+                }}
+              >
+                LINEUP BANTER
+              </Typography>
+              <Typography
+                sx={{
+                  fontSize: 9,
+                  fontWeight: 700,
+                  letterSpacing: "0.2em",
+                  color: brand.inkSoft,
+                  mt: 0.2,
+                }}
+              >
+                MATCH CENTRE
+              </Typography>
+            </Box>
+          </Box>
         </Box>
+
+        <Button
+          component={Link}
+          href="/predictions"
+          size="small"
+          sx={{
+            color: brand.deep,
+            border: `1px solid ${brand.line}`,
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+            "&:hover": { bgcolor: brand.surfaceMuted },
+          }}
+        >
+          Predictions
+        </Button>
 
         {onStartTour && (
           <Tooltip title="Take the tour">
@@ -66,12 +104,29 @@ export function AppHeader({ onStartTour }: Props) {
 
         {status === "authenticated" ? (
           <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+            {session.user.isAdmin && (
+              <Button
+                component={Link}
+                href="/admin"
+                size="small"
+                sx={{
+                  color: brand.deep,
+                  border: `1px solid ${brand.gold}`,
+                  bgcolor: brand.goldSoft,
+                  fontWeight: 700,
+                  letterSpacing: "0.06em",
+                  "&:hover": { bgcolor: "#F6EAC5" },
+                }}
+              >
+                Admin
+              </Button>
+            )}
             <Avatar
               src={session.user.image ?? undefined}
               sx={{
                 width: 30,
                 height: 30,
-                bgcolor: brand.accent,
+                bgcolor: brand.deep,
                 color: "#fff",
                 fontSize: 13,
                 fontWeight: 700,
@@ -96,11 +151,7 @@ export function AppHeader({ onStartTour }: Props) {
             </Button>
           </Stack>
         ) : (
-          <Stack
-            direction="row"
-            spacing={1}
-            data-tour="tour-auth"
-          >
+          <Stack direction="row" spacing={1} data-tour="tour-auth">
             <Button component={Link} href="/login" color="inherit" size="small">
               Log in
             </Button>

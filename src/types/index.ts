@@ -102,12 +102,44 @@ export interface PredictionItem {
   createdAt: string;
 }
 
+export interface MotmVoteItem {
+  id: string;
+  matchId: string;
+  playerId: string;
+  teamKey: TeamKey;
+  userId: string;
+  username: string;
+  createdAt: string;
+}
+
+export interface MotmLeaderRow {
+  playerId: string;
+  teamKey: TeamKey;
+  votes: number;
+}
+
+/** One `GET /api/motm` reading of the ballot. */
+export interface MotmSnapshot {
+  votes: MotmVoteItem[];
+  leaderboard: MotmLeaderRow[];
+  /** The signed-in person's vote, or null when they haven't voted. */
+  mine: MotmVoteItem | null;
+  total: number;
+}
+
 export interface PlayerRatingSummary {
   playerId: string;
   teamKey: TeamKey;
+  /** How many people have reviewed this player. */
   count: number;
-  avgOvr: number;
-  avgAttrs: FifaAttrs;
+  /** Plain average of submitted reviews — null when there are none. */
+  avgOvr: number | null;
+  avgAttrs: FifaAttrs | null;
+  /** What the UI shows: the review average, or the default 70 stat sheet. */
+  displayOvr: number;
+  displayAttrs: FifaAttrs;
+  /** True while the shown numbers are still the defaults, not real reviews. */
+  isDefault: boolean;
 }
 
 export interface TeamStrength {

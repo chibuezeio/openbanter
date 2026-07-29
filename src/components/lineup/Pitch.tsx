@@ -5,6 +5,7 @@ import type { PlayerRatingSummary, TeamLineup } from "@/types";
 import { PlayerMarker } from "./PlayerMarker";
 import { TeamHeader } from "./TeamHeader";
 import { brand } from "@/lib/theme";
+import { defaultOvr } from "@/lib/fifa";
 
 type Props = {
   team: TeamLineup;
@@ -35,7 +36,7 @@ export function Pitch({
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        bgcolor: "#E9E8E4",
+        bgcolor: brand.surface,
         overflow: "hidden",
         border: embedded ? "none" : `1px solid ${brand.line}`,
       }}
@@ -58,7 +59,7 @@ export function Pitch({
           position: "relative",
           flex: 1,
           minHeight: 0,
-          bgcolor: "#E9E8E4",
+          bgcolor: brand.surface,
           px: { xs: 0.5, sm: 1 },
           pt: 0.5,
           pb: 0.75,
@@ -81,36 +82,50 @@ export function Pitch({
             <pattern
               id={`grass-${team.key}`}
               patternUnits="userSpaceOnUse"
-              width="8"
+              width="10"
               height="140"
             >
-              <rect width="4" height="140" fill={brand.pitchA} />
-              <rect x="4" width="4" height="140" fill={brand.pitchB} />
+              <rect width="5" height="140" fill={brand.pitchA} />
+              <rect x="5" width="5" height="140" fill={brand.pitchB} />
+            </pattern>
+            <pattern
+              id={`net-${team.key}`}
+              patternUnits="userSpaceOnUse"
+              width="2.4"
+              height="2.4"
+              patternTransform="rotate(45)"
+            >
+              <line x1="0" y1="0" x2="0" y2="2.4" stroke="rgba(255,255,255,0.55)" strokeWidth="0.18" />
+              <line x1="0" y1="0" x2="2.4" y2="0" stroke="rgba(255,255,255,0.55)" strokeWidth="0.18" />
             </pattern>
           </defs>
+
           <polygon
-            points="13,2 87,2 100,140 0,140"
+            points="20,2 80,2 100,140 0,140"
             fill={`url(#grass-${team.key})`}
           />
-          <polygon
-            points="13,2 87,2 100,140 0,140"
-            fill="none"
-            stroke="rgba(255,255,255,0.95)"
-            strokeWidth="0.7"
-          />
-          {/* Far goal */}
+
+          {/* Goal net */}
+          <rect x="41.5" y="-5.5" width="17" height="7.5" fill={`url(#net-${team.key})`} />
           <path
-            d="M43 2 L43 -0.5 H57 L57 2"
+            d="M41.5 2 L41.5 -5.5 H58.5 L58.5 2"
             fill="none"
-            stroke="rgba(255,255,255,0.9)"
-            strokeWidth="0.65"
+            stroke="rgba(255,255,255,0.92)"
+            strokeWidth="0.6"
+          />
+
+          <polygon
+            points="20,2 80,2 100,140 0,140"
+            fill="none"
+            stroke={brand.pitchLine}
+            strokeWidth="0.7"
           />
           <line
             x1="8"
             y1="71"
             x2="92"
             y2="71"
-            stroke="rgba(255,255,255,0.9)"
+            stroke={brand.pitchLine}
             strokeWidth="0.5"
           />
           <circle
@@ -118,17 +133,17 @@ export function Pitch({
             cy="71"
             r="9.5"
             fill="none"
-            stroke="rgba(255,255,255,0.9)"
+            stroke={brand.pitchLine}
             strokeWidth="0.5"
           />
-          <circle cx="50" cy="71" r="0.7" fill="rgba(255,255,255,0.95)" />
+          <circle cx="50" cy="71" r="0.7" fill={brand.pitchLine} />
           <rect
             x="30"
             y="2"
             width="40"
             height="13"
             fill="none"
-            stroke="rgba(255,255,255,0.9)"
+            stroke={brand.pitchLine}
             strokeWidth="0.5"
           />
           <rect
@@ -137,7 +152,7 @@ export function Pitch({
             width="24"
             height="5.5"
             fill="none"
-            stroke="rgba(255,255,255,0.9)"
+            stroke={brand.pitchLine}
             strokeWidth="0.5"
           />
           <rect
@@ -146,7 +161,7 @@ export function Pitch({
             width="52"
             height="16"
             fill="none"
-            stroke="rgba(255,255,255,0.9)"
+            stroke={brand.pitchLine}
             strokeWidth="0.5"
           />
           <rect
@@ -155,7 +170,7 @@ export function Pitch({
             width="32"
             height="6"
             fill="none"
-            stroke="rgba(255,255,255,0.9)"
+            stroke={brand.pitchLine}
             strokeWidth="0.5"
           />
         </Box>
@@ -165,10 +180,11 @@ export function Pitch({
           {team.players.map((player, index) => {
             const depth = player.y / 100;
             const summary = averages?.get(player.id);
-            const avg =
-              typeof summary?.avgOvr === "number" && Number.isFinite(summary.avgOvr)
-                ? summary.avgOvr
-                : 68;
+            const shown =
+              typeof summary?.displayOvr === "number" &&
+              Number.isFinite(summary.displayOvr)
+                ? summary.displayOvr
+                : defaultOvr(player.position);
             return (
               <PlayerMarker
                 key={player.id}
@@ -176,7 +192,7 @@ export function Pitch({
                 jerseyColor={team.jerseyColor}
                 gkColor={team.gkColor}
                 depth={depth}
-                avgOvr={avg}
+                ovr={shown}
                 ratingCount={summary?.count ?? 0}
                 onClick={() => onSelectPlayer(player.id)}
                 tourTarget={tourAnchor && index === 0}

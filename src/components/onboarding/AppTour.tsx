@@ -42,13 +42,13 @@ const baseSteps: Step[] = [
     target: '[data-tour="tour-rating"]',
     title: "Community rating",
     content:
-      "Every player starts at a neutral baseline. Once people vote, their badge blends into the real community average — no single rating dominates.",
+      "Every player starts on a default 70 in each stat, shown with a dashed badge. Once reviews come in, the badge becomes the plain average of what everyone submitted.",
   },
   {
     target: '[data-tour="tour-team-strength"]',
     title: "Team strength",
     content:
-      "All 11 blended ratings roll up into a team RATING and a CORE STRENGTH label, so you can see who's got the stronger XI.",
+      "Rated players roll up into a team RATING and a CORE STRENGTH label, so you can see who's got the stronger XI.",
   },
   {
     target: '[data-tour="tour-banter"]',
