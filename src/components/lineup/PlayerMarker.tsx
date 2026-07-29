@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Box, Typography } from "@mui/material";
 import type { PlayerSpot } from "@/types";
 import { JerseyIcon } from "./JerseyIcon";
@@ -18,6 +19,9 @@ type Props = {
   onClick: () => void;
   /** Marks this specific marker as the anchor for the onboarding tour. */
   tourTarget?: boolean;
+  /** Swaps tap-to-rate for drag-to-reposition in the viewer's own board. */
+  draggable?: boolean;
+  onMove?: (x: number, y: number) => void;
 };
 
 /**
@@ -35,6 +39,15 @@ export function mapToTrapezoid(xPct: number, yPct: number) {
   return { left, top };
 }
 
+/** Inverse of {@link mapToTrapezoid} — overlay percentages back to lineup coords. */
+export function mapFromTrapezoid(leftPct: number, topPct: number) {
+  const t = Math.min(1, Math.max(0, (topPct - 6) / 86));
+  const leftEdge = 0.2 * (1 - t);
+  const width = 1 - 2 * leftEdge;
+  const x = ((leftPct / 100 - leftEdge) / width) * 100;
+  return { x: Math.min(100, Math.max(0, x)), y: t * 100 };
+}
+
 export function PlayerMarker({
   player,
   jerseyColor,
@@ -44,6 +57,8 @@ export function PlayerMarker({
   depth,
   onClick,
   tourTarget = false,
+  draggable = false,
+  onMove,
 }: Props) {
   const isGk = player.position === "GK";
   const reviewed = ratingCount > 0;
@@ -51,15 +66,79 @@ export function PlayerMarker({
   const jerseySize = 32 + depth * 12;
   const { left, top } = mapToTrapezoid(player.x, player.y);
 
+  const drag = useRef<{
+    pointerX: number;
+    pointerY: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  function startDrag(e: React.PointerEvent<HTMLElement>) {
+    if (!draggable || !onMove) return;
+    const overlay = e.currentTarget.parentElement;
+    if (!overlay) return;
+    const rect = overlay.getBoundingClientRect();
+    // Track the pointer offset rather than its absolute position so the marker
+    // doesn't jump to the cursor the moment a drag starts.
+    drag.current = {
+      pointerX: e.clientX,
+      pointerY: e.clientY,
+      left,
+      top,
+      width: rect.width,
+      height: rect.height,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function onDrag(e: React.PointerEvent<HTMLElement>) {
+    const from = drag.current;
+    if (!from || !onMove) return;
+    const nextLeft =
+      from.left + ((e.clientX - from.pointerX) / from.width) * 100;
+    const nextTop = from.top + ((e.clientY - from.pointerY) / from.height) * 100;
+    const spot = mapFromTrapezoid(nextLeft, nextTop);
+    onMove(spot.x, spot.y);
+  }
+
+  function endDrag() {
+    drag.current = null;
+  }
+
+  /** Arrow keys give the board a keyboard equivalent of dragging. */
+  function nudge(e: React.KeyboardEvent<HTMLElement>) {
+    if (!draggable || !onMove) return;
+    const step = e.shiftKey ? 6 : 2;
+    const deltas: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
+    const delta = deltas[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    onMove(player.x + delta[0], player.y + delta[1]);
+  }
+
   return (
     <Box
       component="button"
       type="button"
-      onClick={onClick}
+      onClick={draggable ? undefined : onClick}
+      onPointerDown={startDrag}
+      onPointerMove={onDrag}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onKeyDown={nudge}
       aria-label={
-        reviewed
-          ? `Rate ${player.name}, ${ovr} OVR averaged from ${ratingCount} review${ratingCount === 1 ? "" : "s"}`
-          : `Rate ${player.name}, default ${ovr} OVR, no reviews yet`
+        draggable
+          ? `Move ${player.name} — drag, or use the arrow keys`
+          : reviewed
+            ? `Rate ${player.name}, ${ovr} OVR averaged from ${ratingCount} review${ratingCount === 1 ? "" : "s"}`
+            : `Rate ${player.name}, default ${ovr} OVR, no reviews yet`
       }
       className="player-marker"
       {...(tourTarget ? { "data-tour": "tour-player" } : {})}
@@ -70,7 +149,8 @@ export function PlayerMarker({
         transform: `translate(-50%, -90%) scale(${scale})`,
         border: "none",
         background: "transparent",
-        cursor: "pointer",
+        cursor: draggable ? "grab" : "pointer",
+        touchAction: draggable ? "none" : undefined,
         p: 0,
         display: "flex",
         flexDirection: "column",
@@ -79,6 +159,7 @@ export function PlayerMarker({
         zIndex: Math.round(5 + depth * 20),
         width: 76,
         "&:hover .jersey": { transform: "translateY(-3px)" },
+        "&:active": draggable ? { cursor: "grabbing" } : undefined,
         "&:focus-visible": {
           outline: "2px solid #FFFFFF",
           outlineOffset: 3,

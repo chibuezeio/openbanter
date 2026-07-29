@@ -11,6 +11,8 @@ type Props = {
   teamStrength?: number | null;
   ratedCount?: number;
   tourTarget?: boolean;
+  /** The shape on screen is this viewer's own arrangement, not the saved one. */
+  customShape?: boolean;
 };
 
 export function TeamHeader({
@@ -20,6 +22,7 @@ export function TeamHeader({
   teamStrength,
   ratedCount = 0,
   tourTarget = false,
+  customShape = false,
 }: Props) {
   const valid =
     typeof teamStrength === "number" && Number.isFinite(teamStrength);
@@ -61,11 +64,11 @@ export function TeamHeader({
               fontSize: 10,
               fontWeight: 700,
               letterSpacing: "0.14em",
-              color: brand.inkSoft,
+              color: customShape ? brand.accent : brand.inkSoft,
               textTransform: "uppercase",
             }}
           >
-            {formation} · {ratedCount}/11 rated
+            {formation} · {customShape ? "your view" : `${ratedCount}/11 rated`}
           </Typography>
         </Box>
       </Box>

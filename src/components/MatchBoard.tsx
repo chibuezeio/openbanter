@@ -14,12 +14,14 @@ import type {
 } from "@/types";
 import { DualPitchBoard } from "@/components/lineup/DualPitchBoard";
 import { PredictionDialog } from "@/components/lineup/PredictionDialog";
+import { TacticsBar } from "@/components/lineup/TacticsBar";
 import { BanterFeed } from "@/components/banter/BanterFeed";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { AppTour, AppTourHandle } from "@/components/onboarding/AppTour";
 import { MotmPanel } from "@/components/motm/MotmPanel";
 import { brand } from "@/lib/theme";
 import { summarizeRatings } from "@/lib/ratings";
+import { useLineupView } from "@/lib/use-lineup-view";
 
 type Selection = {
   teamKey: TeamKey;
@@ -81,7 +83,13 @@ export function MatchBoard() {
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [predictions, setPredictions] = useState<PredictionItem[]>([]);
+  const [moveMode, setMoveMode] = useState(false);
   const tourRef = useRef<AppTourHandle>(null);
+
+  // Ratings always come off the saved lineup; the tactics board only changes
+  // where the markers sit for whoever is looking at it.
+  const savedTeams = useMemo(() => match?.teams ?? [], [match]);
+  const view = useLineupView(savedTeams);
 
   async function loadPredictions(matchId: string) {
     const res = await fetch(
@@ -180,10 +188,10 @@ export function MatchBoard() {
               }}
             >
               <TeamBadge
-                name={match.teams[0]?.name ?? "TEAM A"}
-                formation={match.teams[0]?.formation}
-                rating={strengthFor(match.teams[0]?.key)}
-                color={match.teams[0]?.jerseyColor ?? brand.gold}
+                name={view.teams[0]?.name ?? "TEAM A"}
+                formation={view.teams[0]?.formation}
+                rating={strengthFor(view.teams[0]?.key)}
+                color={view.teams[0]?.jerseyColor ?? brand.gold}
               />
               <Typography
                 sx={{
@@ -196,10 +204,10 @@ export function MatchBoard() {
                 VS
               </Typography>
               <TeamBadge
-                name={match.teams[1]?.name ?? "TEAM B"}
-                formation={match.teams[1]?.formation}
-                rating={strengthFor(match.teams[1]?.key)}
-                color={match.teams[1]?.jerseyColor ?? brand.gold}
+                name={view.teams[1]?.name ?? "TEAM B"}
+                formation={view.teams[1]?.formation}
+                rating={strengthFor(view.teams[1]?.key)}
+                color={view.teams[1]?.jerseyColor ?? brand.gold}
                 align="right"
               />
             </Box>
@@ -244,6 +252,19 @@ export function MatchBoard() {
         {match && (
           <>
             <MotmPanel match={match} />
+            <Box sx={{ mt: 1.5 }}>
+              <TacticsBar
+                teams={view.teams}
+                moveMode={moveMode}
+                onToggleMoveMode={() => setMoveMode((on) => !on)}
+                onFormationChange={view.setFormation}
+                onReset={() => {
+                  view.reset();
+                  setMoveMode(false);
+                }}
+                anyCustom={view.anyCustom}
+              />
+            </Box>
             <Box
               sx={{
                 mt: 1.5,
@@ -254,29 +275,38 @@ export function MatchBoard() {
               }}
             >
               <DualPitchBoard
-                teams={match.teams}
+                teams={view.teams}
                 predictedPlayerIds={reviewedPlayerIds}
                 averages={averages}
                 teamStrengths={teamStrengths}
                 onSelectPlayer={(teamKey, playerId) =>
                   setSelection({ teamKey, playerId })
                 }
+                draggablePlayers={moveMode}
+                onMovePlayer={view.movePlayer}
+                isCustomShape={view.isCustom}
               />
               <BanterFeed matchId={match.id} />
             </Box>
             <Typography
               sx={{ mt: 1.25, color: brand.inkSoft, fontSize: 13 }}
             >
-              Tap any player to submit ratings and stat predictions. Badges show
-              the community average —{" "}
-              <Box
-                component={Link}
-                href="/predictions"
-                sx={{ color: brand.accent, fontWeight: 700 }}
-              >
-                see everyone&apos;s predictions
-              </Box>
-              .
+              {moveMode ? (
+                "Dragging players only rearranges your own board — the saved lineup and everyone else's view stay put."
+              ) : (
+                <>
+                  Tap any player to submit ratings and stat predictions. Badges
+                  show the community average —{" "}
+                  <Box
+                    component={Link}
+                    href="/predictions"
+                    sx={{ color: brand.accent, fontWeight: 700 }}
+                  >
+                    see everyone&apos;s predictions
+                  </Box>
+                  .
+                </>
+              )}
             </Typography>
           </>
         )}

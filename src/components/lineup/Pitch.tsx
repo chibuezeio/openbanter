@@ -17,6 +17,11 @@ type Props = {
   embedded?: boolean;
   /** Only the primary (left) pitch gets tour anchors, so steps don't clash. */
   tourAnchor?: boolean;
+  /** Viewer is rearranging their own board: drag markers instead of rating. */
+  draggablePlayers?: boolean;
+  onMovePlayer?: (playerId: string, x: number, y: number) => void;
+  /** This viewer has changed the shape, so the header says so. */
+  customShape?: boolean;
 };
 
 export function Pitch({
@@ -27,6 +32,9 @@ export function Pitch({
   onSelectPlayer,
   embedded = false,
   tourAnchor = false,
+  draggablePlayers = false,
+  onMovePlayer,
+  customShape = false,
 }: Props) {
   return (
     <Box
@@ -52,6 +60,7 @@ export function Pitch({
         }
         ratedCount={ratedCount}
         tourTarget={tourAnchor}
+        customShape={customShape}
       />
 
       <Box
@@ -196,6 +205,12 @@ export function Pitch({
                 ratingCount={summary?.count ?? 0}
                 onClick={() => onSelectPlayer(player.id)}
                 tourTarget={tourAnchor && index === 0}
+                draggable={draggablePlayers}
+                onMove={
+                  onMovePlayer
+                    ? (x, y) => onMovePlayer(player.id, x, y)
+                    : undefined
+                }
               />
             );
           })}

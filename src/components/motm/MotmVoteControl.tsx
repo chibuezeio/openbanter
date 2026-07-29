@@ -1,12 +1,27 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Alert, Button, MenuItem, Stack, TextField } from "@mui/material";
+import {
+  Alert,
+  Autocomplete,
+  Box,
+  Button,
+  Stack,
+  TextField,
+  Typography,
+  createFilterOptions,
+} from "@mui/material";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import type { MatchData, MotmVoteItem } from "@/types";
-import { lineupPlayers } from "@/lib/lineup";
+import { lineupPlayers, type LineupPlayer } from "@/lib/lineup";
 import { uefa } from "@/lib/uefa";
+
+// Let people search on name, shirt position or team, not just the label.
+const filterPlayers = createFilterOptions<LineupPlayer>({
+  stringify: (player) =>
+    `${player.name} ${player.position} ${player.teamName}`,
+});
 
 type Props = {
   match: MatchData;
@@ -88,19 +103,53 @@ export function MotmVoteControl({
         spacing={1}
         sx={{ alignItems: { sm: "center" } }}
       >
-        <TextField
-          select
-          label="Your pick"
-          value={selected}
-          onChange={(e) => setPick(e.target.value)}
-          sx={{ minWidth: { sm: 240 }, flexGrow: fullWidth ? 1 : 0 }}
-        >
-          {players.map((p) => (
-            <MenuItem key={p.id} value={p.id}>
-              {p.name} · {p.position} ({p.teamName})
-            </MenuItem>
-          ))}
-        </TextField>
+        <Autocomplete
+          options={players}
+          value={players.find((p) => p.id === selected) ?? null}
+          onChange={(_, option) => setPick(option?.id ?? "")}
+          filterOptions={filterPlayers}
+          groupBy={(option) => option.teamName}
+          getOptionLabel={(option) => `${option.name} · ${option.position}`}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          autoHighlight
+          openOnFocus
+          clearOnEscape
+          selectOnFocus
+          handleHomeEndKeys
+          noOptionsText="No matching players"
+          sx={{ minWidth: { sm: 280 }, flexGrow: fullWidth ? 1 : 0 }}
+          slotProps={{
+            listbox: { sx: { maxHeight: 320 } },
+          }}
+          renderOption={({ key, ...props }, option) => (
+            <Box component="li" key={key} {...props}>
+              <Box
+                sx={{
+                  width: 3,
+                  alignSelf: "stretch",
+                  bgcolor: option.jerseyColor,
+                  mr: 1,
+                  borderRadius: 2,
+                }}
+              />
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography sx={{ fontSize: 14, fontWeight: 600 }} noWrap>
+                  {option.name}
+                </Typography>
+                <Typography sx={{ fontSize: 11, color: uefa.inkSoft }}>
+                  {option.position} · {option.teamName}
+                </Typography>
+              </Box>
+            </Box>
+          )}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label="Your pick"
+              placeholder="Type a name, position, or team…"
+            />
+          )}
+        />
         <Button
           variant="contained"
           onClick={submit}

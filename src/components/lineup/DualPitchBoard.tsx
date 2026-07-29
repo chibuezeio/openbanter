@@ -11,6 +11,11 @@ type Props = {
   averages?: Map<string, PlayerRatingSummary>;
   teamStrengths?: TeamStrength[];
   onSelectPlayer: (teamKey: TeamKey, playerId: string) => void;
+  /** Tactics board mode: markers are dragged rather than tapped to rate. */
+  draggablePlayers?: boolean;
+  onMovePlayer?: (teamKey: TeamKey, playerId: string, x: number, y: number) => void;
+  /** Which teams this viewer has rearranged. */
+  isCustomShape?: (teamKey: TeamKey) => boolean;
 };
 
 export function DualPitchBoard({
@@ -19,6 +24,9 @@ export function DualPitchBoard({
   averages,
   teamStrengths,
   onSelectPlayer,
+  draggablePlayers = false,
+  onMovePlayer,
+  isCustomShape,
 }: Props) {
   const left = teams[0];
   const right = teams[1] ?? teams[0];
@@ -66,6 +74,13 @@ export function DualPitchBoard({
           ratedCount={leftMeta.ratedCount}
           onSelectPlayer={(id) => onSelectPlayer(left.key, id)}
           tourAnchor
+          draggablePlayers={draggablePlayers}
+          onMovePlayer={
+            onMovePlayer
+              ? (id, x, y) => onMovePlayer(left.key, id, x, y)
+              : undefined
+          }
+          customShape={isCustomShape?.(left.key)}
         />
       </Box>
       <Box sx={{ minHeight: { xs: 560, sm: 0 } }}>
@@ -77,6 +92,13 @@ export function DualPitchBoard({
           teamStrength={rightMeta.strength}
           ratedCount={rightMeta.ratedCount}
           onSelectPlayer={(id) => onSelectPlayer(right.key, id)}
+          draggablePlayers={draggablePlayers}
+          onMovePlayer={
+            onMovePlayer
+              ? (id, x, y) => onMovePlayer(right.key, id, x, y)
+              : undefined
+          }
+          customShape={isCustomShape?.(right.key)}
         />
       </Box>
     </Box>
