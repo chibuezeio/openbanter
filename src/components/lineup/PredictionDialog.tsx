@@ -147,7 +147,7 @@ export function PredictionDialog({
 
   async function handleSave() {
     if (status !== "authenticated") {
-      router.push(`/login?callbackUrl=${encodeURIComponent("/")}`);
+      router.push(`/login?callbackUrl=${encodeURIComponent("/match")}`);
       return;
     }
     if (!player) return;

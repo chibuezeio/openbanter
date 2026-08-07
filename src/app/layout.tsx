@@ -18,8 +18,12 @@ const body = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Lineup Banter",
-  description: "Predict stats, rate ability, and banter over your squad lineup.",
+  title: {
+    default: "PH Pitch",
+    template: "%s · PH Pitch",
+  },
+  description:
+    "PH Pitch — announce the XI, rate the squad, vote Man of the Match, and talk mess.",
 };
 
 export default function RootLayout({

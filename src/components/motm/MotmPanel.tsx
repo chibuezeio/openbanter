@@ -123,7 +123,7 @@ export function MotmPanel({ match }: Props) {
             match={match}
             mine={mine}
             onVoted={ballot.refresh}
-            callbackUrl="/"
+            callbackUrl="/match"
           />
         </Stack>
 

@@ -87,6 +87,21 @@ export default function LoginPage() {
           required
           autoComplete="current-password"
         />
+        <Box sx={{ textAlign: "right", mt: -0.5 }}>
+          <Box
+            component={Link}
+            href="/forgot-password"
+            sx={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: brand.accent,
+              textDecoration: "none",
+              "&:hover": { textDecoration: "underline" },
+            }}
+          >
+            Forgot password?
+          </Box>
+        </Box>
         <Button type="submit" variant="contained" size="large" disabled={loading}>
           {loading ? "Signing in…" : "Sign in"}
         </Button>

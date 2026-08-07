@@ -57,7 +57,7 @@ export function AppHeader({ onStartTour }: Props) {
                   lineHeight: 1,
                 }}
               >
-                LINEUP BANTER
+                PH PITCH
               </Typography>
               <Typography
                 sx={{
@@ -73,6 +73,21 @@ export function AppHeader({ onStartTour }: Props) {
             </Box>
           </Box>
         </Box>
+
+        <Button
+          component={Link}
+          href="/match"
+          size="small"
+          sx={{
+            color: brand.deep,
+            border: `1px solid ${brand.line}`,
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+            "&:hover": { bgcolor: brand.surfaceMuted },
+          }}
+        >
+          Pitch
+        </Button>
 
         <Button
           component={Link}

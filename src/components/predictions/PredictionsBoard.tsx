@@ -244,7 +244,7 @@ export function PredictionsBoard({ match }: { match: MatchData }) {
 
           <Button
             component={Link}
-            href="/"
+            href="/match"
             size="small"
             sx={{
               mt: 1.5,
@@ -357,7 +357,7 @@ export function PredictionsBoard({ match }: { match: MatchData }) {
                 <Typography sx={{ fontSize: 14, color: uefa.inkSoft }}>
                   Nobody has submitted a prediction yet.
                 </Typography>
-                <Button component={Link} href="/" variant="contained">
+                <Button component={Link} href="/match" variant="contained">
                   Rate the squad
                 </Button>
               </Stack>

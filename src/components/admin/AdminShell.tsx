@@ -65,7 +65,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   color: uefa.ink,
                 }}
               >
-                LINEUP BANTER
+                PH PITCH
               </Typography>
               <Typography
                 sx={{
@@ -83,7 +83,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
           <Button
             component={Link}
-            href="/"
+            href="/match"
             size="small"
             sx={{
               color: uefa.ink,

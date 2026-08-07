@@ -58,7 +58,7 @@ export function AuthShell({ title, subtitle, children, footer }: Props) {
                   lineHeight: 1,
                 }}
               >
-                LINEUP BANTER
+                PH PITCH
               </Typography>
               <Typography
                 sx={{

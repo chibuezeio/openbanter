@@ -293,7 +293,7 @@ export function AdminDashboard() {
             </Box>
             <Typography
               component={Link}
-              href="/"
+              href="/match"
               sx={{
                 color: uefa.gold,
                 fontWeight: 700,

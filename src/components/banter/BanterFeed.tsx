@@ -48,7 +48,7 @@ export function BanterFeed({ matchId }: Props) {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (status !== "authenticated") {
-      router.push("/login?callbackUrl=/");
+      router.push("/login?callbackUrl=/match");
       return;
     }
     if (!body.trim()) return;
