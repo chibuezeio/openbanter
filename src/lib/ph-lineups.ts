@@ -39,7 +39,7 @@ export const PH_TEAMS: TeamLineup[] = [
       { id: "g-cb-l", name: "Koffi", position: "CB" },
       { id: "b-cb-r", name: "Bellingham", position: "CB" },
       { id: "g-rb", name: "ATB", position: "RB" },
-      { id: "g-cm-opobo", name: "Opobo", position: "CM" },
+      { id: "g-cm-pie", name: "Pie Alban", position: "CM" },
       { id: "g-lb", name: "Dennar", position: "CM" },
       { id: "g-cm-r", name: "Chris", position: "CM" },
       { id: "g-rw", name: "Bright", position: "LW" },
