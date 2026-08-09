@@ -27,6 +27,12 @@ export interface PlayerSpot {
   y: number;
 }
 
+/** Named substitute — no pitch coordinates; shown on the bench strip. */
+export interface BenchPlayer {
+  id: string;
+  name: string;
+}
+
 export interface TeamLineup {
   key: TeamKey;
   name: string;
@@ -36,6 +42,8 @@ export interface TeamLineup {
   gkColor: string;
   titleColor: string;
   players: PlayerSpot[];
+  /** Bench / substitutes for this XI. */
+  subs: BenchPlayer[];
 }
 
 export interface MatchData {

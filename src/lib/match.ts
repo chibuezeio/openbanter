@@ -15,7 +15,10 @@ export async function getMatch(): Promise<MatchData | null> {
   return {
     id: existing.slug,
     title: existing.title,
-    teams: existing.teams as MatchData["teams"],
+    teams: (existing.teams as MatchData["teams"]).map((team) => ({
+      ...team,
+      subs: team.subs ?? [],
+    })),
   };
 }
 

@@ -3,6 +3,7 @@
 import { Box, Typography } from "@mui/material";
 import type { TeamLineup } from "@/types";
 import { JerseyIcon } from "@/components/lineup/JerseyIcon";
+import { SubsBench } from "@/components/lineup/SubsBench";
 import { mapToTrapezoid } from "@/components/lineup/PlayerMarker";
 import { brand } from "@/lib/theme";
 
@@ -70,6 +71,12 @@ export function LandingPitch({ team, compact = false }: Props) {
           </Box>
         </Box>
       )}
+
+      <SubsBench
+        subs={team.subs ?? []}
+        jerseyColor={team.jerseyColor}
+        compact={compact}
+      />
 
       <Box
         sx={{

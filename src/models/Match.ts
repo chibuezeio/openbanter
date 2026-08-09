@@ -12,6 +12,14 @@ const PlayerSpotSchema = new Schema(
   { _id: false }
 );
 
+const BenchPlayerSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    name: { type: String, required: true },
+  },
+  { _id: false }
+);
+
 const TeamSchema = new Schema(
   {
     key: { type: String, required: true },
@@ -22,6 +30,7 @@ const TeamSchema = new Schema(
     gkColor: { type: String, required: true },
     titleColor: { type: String, required: true },
     players: { type: [PlayerSpotSchema], required: true },
+    subs: { type: [BenchPlayerSchema], default: [] },
   },
   { _id: false }
 );
@@ -45,6 +54,7 @@ export interface IMatch {
       x: number;
       y: number;
     }[];
+    subs: { id: string; name: string }[];
   }[];
   createdAt: Date;
   updatedAt: Date;

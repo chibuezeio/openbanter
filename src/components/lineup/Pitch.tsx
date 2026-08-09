@@ -3,6 +3,7 @@
 import { Box } from "@mui/material";
 import type { PlayerRatingSummary, TeamLineup } from "@/types";
 import { PlayerMarker } from "./PlayerMarker";
+import { SubsBench } from "./SubsBench";
 import { TeamHeader } from "./TeamHeader";
 import { brand } from "@/lib/theme";
 import { defaultOvr } from "@/lib/fifa";
@@ -62,6 +63,8 @@ export function Pitch({
         tourTarget={tourAnchor}
         customShape={customShape}
       />
+
+      <SubsBench subs={team.subs ?? []} jerseyColor={team.jerseyColor} />
 
       <Box
         sx={{

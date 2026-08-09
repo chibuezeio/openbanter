@@ -22,6 +22,14 @@ const PlayerSpotSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const BenchPlayerSchema = new mongoose.Schema(
+  {
+    id: String,
+    name: String,
+  },
+  { _id: false }
+);
+
 const TeamSchema = new mongoose.Schema(
   {
     key: String,
@@ -32,6 +40,7 @@ const TeamSchema = new mongoose.Schema(
     gkColor: String,
     titleColor: String,
     players: [PlayerSpotSchema],
+    subs: [BenchPlayerSchema],
   },
   { _id: false }
 );
@@ -92,6 +101,13 @@ const teams = [
       { id: "b-cf", name: "Hart", position: "CF" },
       { id: "g-cm-l", name: "Japhet", position: "RW" },
     ]),
+    subs: [
+      { id: "g-sub-opobo", name: "Opobo" },
+      { id: "g-sub-police", name: "Police" },
+      { id: "g-sub-caleb", name: "Caleb" },
+      { id: "g-sub-steven", name: "Steven" },
+      { id: "g-sub-jacob", name: "Jacob" },
+    ],
   },
   {
     key: "blue",
@@ -114,6 +130,7 @@ const teams = [
       { id: "g-cf", name: "Tochukwu", position: "CF" },
       { id: "g-lw", name: "Bliss", position: "RW" },
     ]),
+    subs: [{ id: "b-sub-osimen", name: "Osimen" }],
   },
 ];
 
@@ -132,8 +149,10 @@ const doc = await Match.findOneAndUpdate(
 
 console.log(`Synced match "${doc.slug}"`);
 for (const team of doc.teams) {
+  const bench = (team.subs ?? []).map((p) => p.name).join(", ") || "(none)";
   console.log(
     `  ${team.name}: ${team.players.map((p) => p.name).join(", ")}`
   );
+  console.log(`    Subs: ${bench}`);
 }
 await mongoose.disconnect();

@@ -1,4 +1,4 @@
-import type { PlayerSpot, PositionCode, TeamLineup } from "@/types";
+import type { BenchPlayer, PlayerSpot, PositionCode, TeamLineup } from "@/types";
 import { FORMATIONS } from "@/lib/formations";
 
 type NamedPlayer = {
@@ -21,6 +21,10 @@ function eleven(players: NamedPlayer[]): PlayerSpot[] {
     x: slots[index]!.x,
     y: slots[index]!.y,
   }));
+}
+
+function bench(players: { id: string; name: string }[]): BenchPlayer[] {
+  return players.map((p) => ({ id: p.id, name: p.name }));
 }
 
 /** Announced XIs for next week's PH Pitch fixture — single source for landing + Match Centre. */
@@ -46,6 +50,13 @@ export const PH_TEAMS: TeamLineup[] = [
       { id: "b-cf", name: "Hart", position: "CF" },
       { id: "g-cm-l", name: "Japhet", position: "RW" },
     ]),
+    subs: bench([
+      { id: "g-sub-opobo", name: "Opobo" },
+      { id: "g-sub-police", name: "Police" },
+      { id: "g-sub-caleb", name: "Caleb" },
+      { id: "g-sub-steven", name: "Steven" },
+      { id: "g-sub-jacob", name: "Jacob" },
+    ]),
   },
   {
     key: "blue",
@@ -68,5 +79,6 @@ export const PH_TEAMS: TeamLineup[] = [
       { id: "g-cf", name: "Tochukwu", position: "CF" },
       { id: "g-lw", name: "Bliss", position: "RW" },
     ]),
+    subs: bench([{ id: "b-sub-osimen", name: "Osimen" }]),
   },
 ];
