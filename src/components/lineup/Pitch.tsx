@@ -64,19 +64,29 @@ export function Pitch({
         customShape={customShape}
       />
 
-      <SubsBench subs={team.subs ?? []} jerseyColor={team.jerseyColor} />
-
       <Box
         sx={{
           position: "relative",
           flex: 1,
           minHeight: 0,
-          bgcolor: brand.surface,
-          px: { xs: 0.5, sm: 1 },
-          pt: 0.5,
-          pb: 0.75,
+          bgcolor: brand.deep,
         }}
       >
+        <SubsBench subs={team.subs ?? []} jerseyColor={team.jerseyColor} />
+
+        <Box
+          sx={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            top: (team.subs?.length ?? 0) > 0 ? { xs: "15%", sm: "14%" } : 0,
+            bgcolor: brand.surface,
+            px: { xs: 0.5, sm: 1 },
+            pt: 0.5,
+            pb: 0.75,
+          }}
+        >
         {/* Grass as SVG trapezoid — players sit in unclipped overlay */}
         <Box
           component="svg"
@@ -217,6 +227,7 @@ export function Pitch({
               />
             );
           })}
+        </Box>
         </Box>
       </Box>
     </Box>

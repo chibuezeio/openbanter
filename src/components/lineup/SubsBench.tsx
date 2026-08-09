@@ -3,7 +3,6 @@
 import { Box, Typography } from "@mui/material";
 import type { BenchPlayer } from "@/types";
 import { JerseyIcon } from "@/components/lineup/JerseyIcon";
-import { brand } from "@/lib/theme";
 
 type Props = {
   subs: BenchPlayer[];
@@ -12,32 +11,41 @@ type Props = {
   compact?: boolean;
 };
 
-/** Horizontal substitutes row — sits above the pitch like a LINEUP11 bench. */
+/**
+ * LINEUP11-style bench: jerseys float above the far goal at the top of the
+ * pitch (not a separate strip under the team header).
+ */
 export function SubsBench({ subs, jerseyColor, compact = false }: Props) {
   if (!subs.length) return null;
 
-  const jerseySize = compact ? 22 : 28;
+  const jerseySize = compact ? 20 : 26;
 
   return (
     <Box
       className="ph-subs"
       sx={{
-        flexShrink: 0,
-        px: { xs: 1, sm: 1.25 },
-        pt: compact ? 0.6 : 0.75,
-        pb: compact ? 0.5 : 0.65,
-        bgcolor: brand.deep,
-        borderBottom: `1px solid rgba(255,255,255,0.12)`,
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        height: { xs: "15%", sm: "14%" },
+        zIndex: 40,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        pointerEvents: "none",
+        px: 1,
       }}
     >
       <Typography
         sx={{
           fontSize: compact ? 8 : 9,
           fontWeight: 800,
-          letterSpacing: "0.18em",
-          color: "rgba(255,255,255,0.55)",
-          textAlign: "center",
-          mb: 0.55,
+          letterSpacing: "0.2em",
+          color: "rgba(255,255,255,0.92)",
+          textShadow: "0 1px 2px rgba(0,0,0,0.55)",
+          mb: 0.35,
         }}
       >
         SUBS
@@ -47,7 +55,8 @@ export function SubsBench({ subs, jerseyColor, compact = false }: Props) {
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: { xs: 0.75, sm: 1.1 },
+          alignItems: "flex-start",
+          gap: { xs: 0.6, sm: 0.9 },
         }}
       >
         {subs.map((sub) => (
@@ -58,8 +67,8 @@ export function SubsBench({ subs, jerseyColor, compact = false }: Props) {
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: "2px",
-              width: compact ? 52 : 60,
+              gap: "1px",
+              width: compact ? 48 : 56,
               minWidth: 0,
             }}
           >
@@ -75,6 +84,7 @@ export function SubsBench({ subs, jerseyColor, compact = false }: Props) {
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
+                textShadow: "0 1px 2px rgba(0,0,0,0.65)",
               }}
             >
               {sub.name}

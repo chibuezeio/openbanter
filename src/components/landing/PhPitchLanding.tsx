@@ -804,7 +804,7 @@ export function PhPitchLanding() {
                 border: `1px solid ${brand.line}`,
                 bgcolor: brand.surface,
                 overflow: "hidden",
-                height: { xs: 520, sm: 580, md: 620 },
+                height: { xs: 480, sm: 540, md: 580 },
               }}
             >
               <LandingPitch team={team} />

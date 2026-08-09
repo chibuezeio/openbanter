@@ -72,25 +72,34 @@ export function LandingPitch({ team, compact = false }: Props) {
         </Box>
       )}
 
-      <SubsBench
-        subs={team.subs ?? []}
-        jerseyColor={team.jerseyColor}
-        compact={compact}
-      />
-
       <Box
         sx={{
           position: "relative",
           flex: 1,
           minHeight: 0,
-          px: { xs: 0.5, sm: 1 },
-          pt: 0.5,
-          pb: 0.75,
-          // Fallback so the board never reads as a blank white card
-          // if the SVG pitch is mid-animation or failed to paint.
-          bgcolor: brand.pitchB,
+          // Deep “sky” behind the far goal — where LINEUP11 parks the bench.
+          bgcolor: brand.deep,
         }}
       >
+        <SubsBench
+          subs={team.subs ?? []}
+          jerseyColor={team.jerseyColor}
+          compact={compact}
+        />
+
+        <Box
+          sx={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            top: (team.subs?.length ?? 0) > 0 ? { xs: "15%", sm: "14%" } : 0,
+            px: { xs: 0.5, sm: 1 },
+            pt: 0.5,
+            pb: 0.75,
+            bgcolor: brand.pitchB,
+          }}
+        >
         <Box
           className="ph-pitch-surface"
           component="svg"
@@ -248,6 +257,7 @@ export function LandingPitch({ team, compact = false }: Props) {
               </Box>
             );
           })}
+        </Box>
         </Box>
       </Box>
     </Box>

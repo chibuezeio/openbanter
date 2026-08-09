@@ -79,6 +79,12 @@ export const PH_TEAMS: TeamLineup[] = [
       { id: "g-cf", name: "Tochukwu", position: "CF" },
       { id: "g-lw", name: "Bliss", position: "RW" },
     ]),
-    subs: bench([{ id: "b-sub-osimen", name: "Osimen" }]),
+    subs: bench([
+      { id: "b-sub-osimen", name: "Osimen" },
+      { id: "b-sub-chris-victory", name: "Chris Victory" },
+      { id: "b-sub-cherish", name: "Cherish" },
+      { id: "b-sub-manson", name: "Manson" },
+      { id: "b-sub-ekini", name: "Ekini" },
+    ]),
   },
 ];
